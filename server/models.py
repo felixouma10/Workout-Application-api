@@ -1,4 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.orm import validates
+from sqlalchemy import CheckConstraint, UniqueConstraint
 
 db = SQLAlchemy()
 
@@ -11,6 +13,26 @@ class Exercise(db.Model):
     name = db.Column(db.String, nullable=False)
     category = db.Column(db.String, nullable=False)
     equipment_needed = db.Column(db.Boolean, nullable=False)
+
+    # TABLE CONSTRAINTS
+    __table_args__ = (
+        CheckConstraint(
+            "length(trim(name)) > 0",
+            name="check_exercise_name"
+        ),
+        CheckConstraint(
+            "length(trim(category)) > 0",
+            name="check_exercise_category"
+        ),
+    )
+
+    # MODEL VALIDATIONS
+    @validates('name', 'category')
+    def validate_text_fields(self, key, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{key} cannot be empty")
+
+        return value.strip()
 
     # One exercise can appear in many workout exercises
     workout_exercises = db.relationship(
@@ -35,6 +57,22 @@ class Workout(db.Model):
     date = db.Column(db.Date, nullable=False)
     duration_minutes = db.Column(db.Integer, nullable=False)
     notes = db.Column(db.Text)
+
+    # TABLE CONSTRAINT
+    __table_args__ = (
+        CheckConstraint(
+            'duration_minutes > 0',
+            name='check_workout_duration'
+        ),
+    )
+
+    # MODEL VALIDATION
+    @validates('duration_minutes')
+    def validate_duration(self, key, value):
+        if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+            raise ValueError("Workout duration must be a positive integer")
+
+        return value
 
     # One workout can contain many workout exercises
     workout_exercises = db.relationship(
@@ -72,6 +110,36 @@ class WorkoutExercise(db.Model):
     reps = db.Column(db.Integer)
     sets = db.Column(db.Integer)
     duration_seconds = db.Column(db.Integer)
+
+    # TABLE CONSTRAINTS
+    __table_args__ = (
+        UniqueConstraint(
+            'workout_id',
+            'exercise_id',
+            name='unique_workout_exercise'
+        ),
+        CheckConstraint(
+            'reps IS NULL OR reps > 0',
+            name='check_positive_reps'
+        ),
+        CheckConstraint(
+            'sets IS NULL OR sets > 0',
+            name='check_positive_sets'
+        ),
+        CheckConstraint(
+            'duration_seconds IS NULL OR duration_seconds > 0',
+            name='check_positive_duration_seconds'
+        ),
+    )
+
+    # MODEL VALIDATIONS
+    @validates('reps', 'sets', 'duration_seconds')
+    def validate_positive_values(self, key, value):
+        if value is not None:
+            if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+                raise ValueError(f"{key} must be a positive integer")
+
+        return value
 
     # Each workout exercise belongs to one workout
     workout = db.relationship(
