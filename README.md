@@ -291,7 +291,3 @@ flask db upgrade
 Felix Ouma
 
 GitHub: [https://github.com/felixouma10](https://github.com/felixouma10)
-
-## License
-
-This project was developed as part of a Moringa School learning assignment.
