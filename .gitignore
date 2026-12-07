@@ -1,0 +1,23 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+.env/
+
+# Flask
+instance/
+*.db
+
+# Migrations cache
+.mypy_cache/
+
+# IDE
+.vscode/
+
+# Environment variables
+.env
