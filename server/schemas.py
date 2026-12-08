@@ -50,6 +50,11 @@ class WorkoutExerciseSchema(Schema):
         dump_only=True
     )
 
+    workout = fields.Nested(
+        WorkoutSummarySchema,
+        dump_only=True
+    )
+
     @validates_schema
     def validate_metrics(self, data, **kwargs):
         metrics = [
@@ -70,12 +75,18 @@ class ExerciseSchema(Schema):
 
     name = fields.String(
         required=True,
-        validate=validate.Length(min=1, error="Name cannot be empty.")
+        validate=validate.Regexp(
+        r".*\S.*",
+        error="Name cannot be empty."
+        )
     )
 
     category = fields.String(
         required=True,
-        validate=validate.Length(min=1, error="Category cannot be empty.")
+        validate=validate.Regexp(
+        r".*\S.*",
+        error="Category cannot be empty."
+        )
     )
 
     equipment_needed = fields.Boolean(required=True)
@@ -85,12 +96,6 @@ class ExerciseSchema(Schema):
         many=True,
         dump_only=True
     )
-
-    workout = fields.Nested(
-    WorkoutSummarySchema,
-    dump_only=True
-    )
-
 
 # Full workout schema
 class WorkoutSchema(Schema):

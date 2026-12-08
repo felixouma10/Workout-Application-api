@@ -36,7 +36,7 @@ def home():
     }), 200
 
 
-# ---------------- EXERCISE ROUTES ----------------
+# EXERCISE ROUTES
 
 # GET all exercises
 @app.route("/exercises", methods=["GET"])
@@ -92,7 +92,7 @@ def delete_exercise(exercise_id):
     }), 200
 
 
-# ---------------- WORKOUT ROUTES ----------------
+# WORKOUT ROUTES
 
 # GET all workouts
 @app.route("/workouts", methods=["GET"])
@@ -148,7 +148,7 @@ def delete_workout(workout_id):
     }), 200
 
 
-# ---------------- WORKOUT-EXERCISE ROUTE ----------------
+# WORKOUT-EXERCISE ROUTE
 
 # Add an exercise to a workout
 @app.route(
