@@ -1,6 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import validates
-from sqlalchemy import CheckConstraint, UniqueConstraint
+from sqlalchemy import CheckConstraint, UniqueConstraint, event
 
 db = SQLAlchemy()
 
@@ -69,8 +69,14 @@ class Workout(db.Model):
     # MODEL VALIDATION
     @validates('duration_minutes')
     def validate_duration(self, key, value):
-        if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
-            raise ValueError("Workout duration must be a positive integer")
+        if (
+            not isinstance(value, int)
+            or isinstance(value, bool)
+            or value <= 0
+        ):
+            raise ValueError(
+                "Workout duration must be a positive integer"
+            )
 
         return value
 
@@ -130,14 +136,24 @@ class WorkoutExercise(db.Model):
             'duration_seconds IS NULL OR duration_seconds > 0',
             name='check_positive_duration_seconds'
         ),
+        CheckConstraint(
+            'reps IS NOT NULL OR sets IS NOT NULL OR duration_seconds IS NOT NULL',
+            name='check_workout_exercise_metric'
+        ),
     )
 
     # MODEL VALIDATIONS
     @validates('reps', 'sets', 'duration_seconds')
     def validate_positive_values(self, key, value):
         if value is not None:
-            if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
-                raise ValueError(f"{key} must be a positive integer")
+            if (
+                not isinstance(value, int)
+                or isinstance(value, bool)
+                or value <= 0
+            ):
+                raise ValueError(
+                    f"{key} must be a positive integer"
+                )
 
         return value
 
@@ -152,3 +168,29 @@ class WorkoutExercise(db.Model):
         'Exercise',
         back_populates='workout_exercises'
     )
+
+
+# MODEL VALIDATION: At least one workout metric is required
+def validate_workout_exercise_metrics(mapper, connection, target):
+    if all(value is None for value in (
+        target.reps,
+        target.sets,
+        target.duration_seconds
+    )):
+        raise ValueError(
+            "Provide at least one of reps, sets, or duration_seconds."
+        )
+
+
+# Run validation before inserting or updating a workout exercise
+event.listen(
+    WorkoutExercise,
+    'before_insert',
+    validate_workout_exercise_metrics
+)
+
+event.listen(
+    WorkoutExercise,
+    'before_update',
+    validate_workout_exercise_metrics
+)
